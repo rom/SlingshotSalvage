@@ -67,9 +67,10 @@ export class CavePainter {
     const x0 = floor(v.x0 / CHUNK), x1 = floor(v.x1 / CHUNK), y0 = floor(v.y0 / CHUNK), y1 = floor(v.y1 / CHUNK), pad = 30; let left = budget;
     for (let j = y0; j <= y1; j++) for (let i = x0; i <= x1; i++) {
       const k = i * 4096 + j; let s = this.chunks.get(k);
-      if (!s) { if (left-- <= 0) { c.save(); c.beginPath(); c.rect(i * CHUNK, j * CHUNK, CHUNK, CHUNK); c.clip(); c.fillStyle = this.wire ? '#000' : this.pal.rock; c.fill(this.rock, 'evenodd'); c.strokeStyle = this.pal.line; c.lineWidth = 2; c.stroke(this.edge); c.restore(); continue; } s = this.paint(i, j, pad); this.chunks.set(k, s); if (this.chunks.size > 90) this.chunks.delete(this.chunks.keys().next().value); }
+      if (!s) { if (left-- <= 0) { c.save(); c.beginPath(); c.rect(i * CHUNK, j * CHUNK, CHUNK, CHUNK); c.clip(); c.fillStyle = this.wire ? '#000' : mix(this.pal.rock, this.pal.deep, 0.5); c.fill(this.rock, 'evenodd'); c.strokeStyle = this.pal.line; c.lineWidth = 2; c.stroke(this.edge); c.restore(); continue; } s = this.paint(i, j, pad); this.chunks.set(k, s); if (this.chunks.size > 110) this.chunks.delete(this.chunks.keys().next().value); }
       const m = 0.5 / this.scale; c.drawImage(s, 0, 0, s.width, s.height, i * CHUNK - m, j * CHUNK - m, CHUNK + m * 2, CHUNK + m * 2);
     }
+    for (let j = y0 - 1; j <= y1 + 1 && left === budget && budget < 9; j++) for (let i = x0 - 1; i <= x1 + 1 && left === budget; i++) { const k = i * 4096 + j; if (i < 0 || j < 0 || this.chunks.has(k)) continue; this.chunks.set(k, this.paint(i, j, pad)); left--; } // one ahead of the camera, so nothing pops in
   }
   paint(i, j) {
     const n = Math.ceil(CHUNK * this.scale), s = makeCanvas(n + 1, n + 1), g = s.getContext('2d'), k = n / CHUNK, X = i * CHUNK, Y = j * CHUNK, p = this.pal;
@@ -175,6 +176,7 @@ export function backdrop(c, v, moon, theme, t, surface, wire) {
     c.fillStyle = lin(c, 0, surface - 6, 0, surface + 190, rgba(mix(p.sky[2], p.deep, 0.83), 1), rgba(mix(p.sky[2], p.deep, 0.83), 0.55), rgba(p.deep, 0)); c.fillRect(v.x0, surface - 6, w, 200);
     if (!p.hc) { const mx = (v.x0 + v.x1) / 2, my = (v.y0 + v.y1) / 2; c.fillStyle = rad(c, mx, my, h * 0.2, max(w, h) * 0.7, rgba(p.line, p.neon ? 0.02 : 0.07), 'rgba(0,0,6,.5)'); c.fillRect(v.x0, v.y0, w, h); }
     c.restore();
+    if (surface - 46 < v.y1) { const q = mix(p.sky[2], p.deep, 0.83); c.fillStyle = lin(c, 0, surface - 60, 0, surface - 6, rgba(q, 0), rgba(q, 1)); c.fillRect(v.x0, surface - 60, w, 55); } // no hard edge at the cave mouth
   }
 }
 export function planet(c, x, y, r, p, moon, t) {

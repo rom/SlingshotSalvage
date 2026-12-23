@@ -20,7 +20,8 @@ Type=simple
 ExecStartPre=/usr/local/bin/slingshot -config /etc/slingshot/slingshot.json -check-config
 ExecStart=/usr/local/bin/slingshot -config /etc/slingshot/slingshot.json
 # SIGHUP re-reads the TLS certificate and key without dropping players
-# (games run in the browser; the server only keeps the score table).
+# (the simulation runs in the browser; the server keeps the score table and
+# passes messages between the two sides of an online co-op room).
 # "+" runs kill outside the sandbox below: NoExecPaths= would otherwise
 # forbid /bin/kill (only the server binary may be executed in here).
 ExecReload=+/bin/kill -HUP $MAINPID

@@ -23,9 +23,9 @@ import { clamp, max, min, sin, floor, TAU, circle, ring, rad, lin, shade, rgba, 
 
 const $ = (id) => document.getElementById(id), PILOTS = ['juno', 'bo', 'mira', 'rivet'], DIFFS = ['super-easy', 'easy', 'normal', 'hard', 'super-hard', 'insane'];
 const cv = $('game'), ui = $('ui'), touchEl = $('touch'), ctx = cv.getContext('2d', { alpha: false });
-const app = { mode: 'boot', cfg: null, game: null, run: null, film: null, t: 0, idle: 0, look: 0, paused: false, screen: '', fps: 60, inset: 0 };
+const app = { hud: null, mode: 'boot', cfg: null, game: null, run: null, film: null, t: 0, idle: 0, look: 0, paused: false, screen: '', fps: 60, inset: 0 };
 const r = new Renderer(cv), hud = new Hud($('hud')); let live = [], link = null;
-window.slingshot = app; // handy in the console and for the tests
+app.hud = hud; window.slingshot = app; // handy in the console and for the tests
 
 // --- screens ----------------------------------------------------------------------
 function show(name, node, back) { live = []; app.screen = name; app.back = back || null; ui.className = 'scr-' + name; ui.replaceChildren(node); ui.hidden = false; touchEl.hidden = true; ui.querySelectorAll('canvas[data-who]').forEach((c) => live.push(c)); live.forEach((c) => drawLive(c)); ui.scrollTop = 0; app.idle = 0; if (inp.last !== 'touch') focusFirst(); }
@@ -212,7 +212,7 @@ const backToEditor = () => { closeDialogs(); edit(app.cave); };
 function share(l) { const s = JSON.stringify({ ...l, id: undefined }), ta = h('textarea', { rows: 8, readonly: true, spellcheck: false, value: s }), d = h('dialog', { class: 'dlg' }, h('p', {}, l.name), ta, h('div', { class: 'row' }, btn(t('copyText'), async () => { try { await navigator.clipboard.writeText(s); } catch { ta.select(); document.execCommand('copy'); } }), btn(t('download'), () => { const a = h('a', { href: URL.createObjectURL(new Blob([s], { type: 'application/json' })), download: (l.name.replace(/[^\p{L}\p{N}]+/gu, '-') || 'cave') + '.json' }); a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 5000); }), btn(t('close'), () => d.close(), { back: 1 }))); d.addEventListener('close', () => d.remove()); document.body.append(d); d.showModal(); }
 
 // --- the loop ---------------------------------------------------------------------------------------------
-function size() { const w = innerWidth, hh = innerHeight, d = min(devicePixelRatio || 1, 3), q = S.get('quality'); if (q !== 'auto') r.quality = q; const th = app.mode === 'play' || app.mode === 'demo' || app.mode === 'result' && app.game ? S.get('theme') : 'modern'; r.resize(w, hh, d, th || 'modern'); hud.resize(w, hh, min(d, w * hh > 3e6 ? 1.5 : 3)); const cs = getComputedStyle(document.documentElement); app.inset = parseFloat(cs.getPropertyValue('--sat')) || 0; }
+function size() { const w = innerWidth, hh = innerHeight, d = min(devicePixelRatio || 1, 3), q = S.get('quality'); if (q !== 'auto') r.quality = q; const th = app.mode === 'play' || app.mode === 'demo' || app.mode === 'result' && app.game ? S.get('theme') : 'modern'; r.resize(w, hh, d, th || 'modern'); hud.resize(w, hh, min(d, w * hh > 3e6 ? 1.5 : 3)); const cs = getComputedStyle(document.documentElement); app.inset = (parseFloat(cs.getPropertyValue('--sat')) || 0) + (framed ? 12 : 0); }
 function labels() { touchEl.querySelectorAll('[data-act]').forEach((b) => b.setAttribute('aria-label', t('a_' + b.dataset.act))); $('pausebtn').setAttribute('aria-label', t('paused')); }
 function theme() { labels(); const th = S.get('theme') || 'modern'; document.documentElement.dataset.theme = th; document.documentElement.style.setProperty('--acc', accent()); touchEl.style.setProperty('--ts', S.get('touchSize')); touchEl.classList.toggle('swap', S.get('touchSwap')); snd.volumes({ music: S.get('music') / 100, sfx: S.get('sfx') / 100, voice: S.get('voice') / 100 }); }
 let last = 0, slowN = 0; function loop(now) {
@@ -231,6 +231,7 @@ function key(e) {
   const d = { ArrowLeft: 'left', ArrowRight: 'right', ArrowUp: 'up', ArrowDown: 'down' }[c]; if (d) { if (nav(d)) snd.fx('move'); return true; } if (c === 'KeyF' && app.screen === 'title') { full(); return true; } return false;
 }
 async function boot() {
+  document.documentElement.classList.toggle('framed', framed);
   setLang(pickLang()); document.title = 'Slingshot Salvage'; const bar = $('bar'), msg = $('loadmsg'); msg.textContent = t('loading'); app.cfg = await getConfig(); S.defaults(app.cfg); document.title = app.cfg.title; theme(); S.onChange((k) => { if (k === 'lang' || k === '*') { setLang(pickLang()); if (app.screen === 'settings') settings(); else if (app.screen === 'title') title(); } theme(); if (['theme', 'quality', '*'].includes(k)) size(); });
   try { await Promise.all([loadCore((f) => { bar.value = f; }), document.fonts.load('700 16px Orbitron'), document.fonts.load('900 16px Orbitron'), document.fonts.load('500 16px Inter')]); } catch (e) { console.error(e); msg.textContent = t('loadFail'); bar.hidden = true; return; }
   inp.init(); inp.initTouch(touchEl); inp.onKey(key); $('pausebtn').addEventListener('click', pause); addEventListener('resize', size); document.addEventListener('visibilitychange', () => { snd.suspend(document.hidden); if (document.hidden && app.run && !app.run.online) pause(); }); addEventListener('pointermove', (e) => { app.look = clamp((e.clientX / innerWidth) * 2 - 1, -1, 1); if (app.mode === 'title') app.idle = 0; }); addEventListener('pointerdown', (e) => { snd.unlock(); if (e.pointerType === 'touch') document.documentElement.classList.add('touch'); if (app.mode === 'demo') { e.preventDefault(); wake(); } else if (app.mode === 'film' && !e.target.closest('button')) app.film.next(); app.idle = 0; });

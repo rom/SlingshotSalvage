@@ -61,7 +61,7 @@ const T = {
 };
 const NAMES = 'First Haul|Första bogseringen,Dogleg|Tvära kröken,The Cellar Door|Källardörren,Wrecking Practice|Rivningsövning,Old Clamps|Gamle Klo,Updraft|Uppvind,Crosswind|Sidvind,The Chimneys|Skorstenarna,Bellows|Blåsbälgen,Madame Gale|Madame Storm,Wading Pool|Plaskdammen,The Sump|Pumpgropen,Flooded Vault|Det dränkta valvet,Undertow|Underström,The Dredger|Muddraren,Falling Up|Falla uppåt,Seesaw|Gungbrädan,Upside Downtown|Upp och ner-stan,Tumble Dryer|Torktumlaren,The Ceiling Widow|Takänkan,Attraction|Dragningskraft,Fridge Door|Kylskåpsdörren,Opposites|Motsatser,Lodestone Alley|Magnetgränden,Magnus Ferrox|Magnus Ferrox,Thin Ice|Tunn is,Curling Rink|Curlingbanan,Icebox|Frysboxen,Glacier Throat|Glaciärsvalget,The Frostwyrm|Frostormen,Lights Out|Släckt,Bump in the Night|Duns i natten,Black Box|Svarta lådan,The Long Dark|Det långa mörkret,The Lantern|Lyktan,Event Horizon|Händelsehorisonten,Slingshot|Slungan,Binary|Dubbelhålet,Point of No Return|Ingen återvändo,The Singularity Engine|Singularitetsmaskinen'.split(',').map((x) => x.split('|'));
 let lang = 0;
-export function setLang(l) { lang = l === 'sv' ? 1 : 0; document.documentElement.lang = LANGS[lang]; }
+export function setLang(l) { lang = l === 'sv' ? 1 : 0; if (typeof document !== 'undefined') document.documentElement.lang = LANGS[lang]; }
 export const getLang = () => LANGS[lang];
 export function pickLang() { const s = S.get('lang'); if (LANGS.includes(s)) return s; return /^sv/i.test(navigator.language || '') ? 'sv' : 'en'; }
 export function t(k, p) { const e = T[k]; if (!e) return k; let s = e[lang]; if (p) for (const q in p) s = s.replaceAll('{' + q + '}', p[q]); return s; }
