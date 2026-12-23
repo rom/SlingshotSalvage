@@ -8,7 +8,7 @@ still hold.
 
 | Layer | Where | What it does |
 | --- | --- | --- |
-| Small attack surface | the program | static files + 3 small JSON endpoints, no database, no templates, no outbound connections |
+| Small attack surface | the program | static files, 3 small JSON endpoints and a message relay, no database, no templates, no outbound connections |
 | HTTP hardening | `internal/server` | strict CSP, security headers, body limits, rate limits, same-origin writes, timeouts |
 | Built-in sandbox | `internal/sandbox` | no_new_privs, no capabilities, Landlock, seccomp-bpf, no core dumps |
 | systemd | `deploy/systemd/slingshot.service` | private namespaces, read-only system, syscall and socket filters, resource limits |
@@ -19,21 +19,22 @@ still hold.
 
 * **What the server does:** serves the embedded web client, answers
   `/healthz`, `GET /api/config`, `GET /api/scores` and `POST /api/scores`,
-  and writes one file (`scores.json`). It never executes programs, never
+  passes messages between two players on `/api/coop`, and writes one file (`scores.json`). It never executes programs, never
   opens outbound connections and never reads files outside its config, TLS
   and data paths.
 * **Static binary:** built with `CGO_ENABLED=0 -trimpath`; the client is
   embedded with `go:embed`, so nothing under the web root can be modified
   on disk (unless `-static-dir` is used for development).
-* **Only one dependency** outside the Go standard library:
-  `golang.org/x/sys` (system call constants).
+* **Two dependencies** outside the Go standard library: `golang.org/x/sys`
+  (system call constants) and `github.com/coder/websocket` (online co-op).
 
 ### HTTP
 
-* `Content-Security-Policy: default-src 'self'; script-src 'self';
-  style-src 'self'; … object-src 'none'; base-uri 'none';
+* `Content-Security-Policy: default-src 'self'; script-src 'self'
+  'wasm-unsafe-eval'; style-src 'self'; … object-src 'none'; base-uri 'none';
   form-action 'self'; frame-ancestors <configurable>` — the client uses
   **no inline scripts or styles**, no `eval`, no external resources.
+  `'wasm-unsafe-eval'` allows WebAssembly (the simulation) and nothing else.
 * `X-Content-Type-Options: nosniff`, `Referrer-Policy: no-referrer`,
   `Cross-Origin-Resource-Policy` and `Cross-Origin-Opener-Policy:
   same-origin`, a restrictive `Permissions-Policy` (only autoplay,
@@ -48,6 +49,12 @@ still hold.
   (`-score-rate-limit`, `-score-burst`) on top of the general API limit
   (`-rate-limit`). `X-Forwarded-For` is only trusted from
   `-trusted-proxies`.
+* **Online co-op** (`/api/coop`, switch off with `-online-coop=false`): a
+  WebSocket for two, same origin only. The server passes messages on without
+  reading them. Limits: 64 KiB and 150 messages per second and player, two
+  players per room, `-max-rooms` rooms, ten minutes of waiting for a partner.
+  The game treats what arrives from the partner as untrusted: it is checked
+  and clamped, and never put into the page as HTML.
 * Read/write/idle timeouts and header size limits guard against slow
   clients; method-not-allowed and unknown API paths get proper errors.
 * `scores.json` is written atomically (temporary file, `fsync`, rename)

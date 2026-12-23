@@ -66,7 +66,7 @@ var specs = [NumLevels]spec{
 		auto: "turret4 fuel3 gem4 miner2", g: -40, mass: 0.8},
 	{name: "Seesaw", w: 48, h: 42, path: "36,6,4 36,20 12,23 12,33", rooms: "18,34,11,4;36,20,5,4", items: "core:24,34", flip: 14,
 		auto: "turret5 fuel4 gem4 miner2 mine2", g: 40, mass: 0.8},
-	{name: "Upside Downtown", w: 56, h: 46, path: "10,6,4 10,36 24,38 28,26 40,26 44,36", rooms: "44,34,8,4.4;26,36,5,4", items: "core:48,34,U gate:34,26,H", // the gate item is adjusted below
+	{name: "Upside Downtown", w: 56, h: 46, path: "10,6,4 10,36 24,38 28,26 40,26 44,36", rooms: "44,34,8,4.4;26,36,5,4", items: "core:48,34,U gate:34,26,H",
 		auto: "turret6 fuel4 gem5 miner3 silo1", g: -42, mass: 0.85},
 	{name: "Tumble Dryer", w: 52, h: 48, path: "26,6,4 26,18", rooms: "26,30,18,13", rocks: "26,30,8,4.6", items: "core:26,41 fuel:12,30", flip: 9,
 		auto: "turret7 fuel4 gem5 miner3 mine3 drone1", g: 42, mass: 0.85},
