@@ -1,0 +1,6 @@
+/usr/local/bin/slingshot                      --  gen_context(system_u:object_r:slingshot_exec_t,s0)
+/etc/slingshot(/.*)?                              gen_context(system_u:object_r:slingshot_etc_t,s0)
+/etc/slingshot/tls(/.*)?                          gen_context(system_u:object_r:slingshot_cert_t,s0)
+/var/lib/slingshot(/.*)?                          gen_context(system_u:object_r:slingshot_var_lib_t,s0)
+/usr/lib/systemd/system/slingshot.*           --  gen_context(system_u:object_r:slingshot_unit_file_t,s0)
+/etc/systemd/system/slingshot.*               --  gen_context(system_u:object_r:slingshot_unit_file_t,s0)

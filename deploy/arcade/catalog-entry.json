@@ -1,0 +1,145 @@
+{
+  "id": "slingshot-salvage",
+  "title": "Slingshot Salvage",
+  "tagline": "Fly in. Hook on. Haul out.",
+  "description": "A gravity-and-towing cave flyer in the spirit of Thrust and Gravitar. Fly down into the cave, shoot the turrets, hook the core with your tow cable and haul it out. The core swings, drags you around and is also your wrecking ball. 40 levels over eight moons, each with its own rule, eight bosses that only fear a swinging load, two ships on one core (same screen or online), a cave editor, six difficulties, six themes, demo mode, English and Swedish.",
+  "genre": "Cave flyer",
+  "color": "#ff8a3a",
+  "cover": "slingshot-salvage.jpg",
+  "players": "1-2",
+  "tags": [
+    "gravity",
+    "towing",
+    "40 levels",
+    "6 difficulties",
+    "bosses",
+    "co-op",
+    "level editor"
+  ],
+  "command": "slingshot",
+  "args": [
+    "-listen",
+    "{address}",
+    "-port",
+    "{port}",
+    "-data-dir",
+    "{data}",
+    "-trusted-proxies",
+    "127.0.0.1/32,::1/128"
+  ],
+  "healthPath": "/healthz",
+  "nativeGamepad": true,
+  "highScores": {
+    "paths": [
+      "/api/scores?difficulty=all&limit=50"
+    ],
+    "list": "entries",
+    "name": "name",
+    "score": "score",
+    "date": "date",
+    "detail": "difficulty",
+    "submitPath": "/api/scores"
+  },
+  "controls": [
+    {
+      "keys": "A D / arrows / stick",
+      "action": "Turn the ship"
+    },
+    {
+      "keys": "W / Up (A or RT)",
+      "action": "Thrust"
+    },
+    {
+      "keys": "Space (X)",
+      "action": "Fire"
+    },
+    {
+      "keys": "S / Down (B or LT)",
+      "action": "Shield"
+    },
+    {
+      "keys": "E (Y)",
+      "action": "Hook on, cut the cable"
+    },
+    {
+      "keys": "P / Esc (Start)",
+      "action": "Pause menu"
+    },
+    {
+      "keys": "Hold Esc",
+      "action": "Back to the arcade"
+    }
+  ],
+  "keys": {
+    "up": "KeyW",
+    "down": "KeyS",
+    "left": "KeyA",
+    "right": "KeyD",
+    "a": "KeyW",
+    "b": "KeyS",
+    "x": "Space",
+    "y": "KeyE",
+    "start": "KeyP",
+    "select": "Escape"
+  },
+  "source": {
+    "repo": "https://github.com/rom/SlingshotSalvage",
+    "build": "make build",
+    "install": [
+      "bin/slingshot:slingshot"
+    ]
+  },
+  "language": {
+    "storage": "slingshot.settings",
+    "field": "lang",
+    "create": true
+  },
+  "released": "2026-12-23",
+  "translations": {
+    "sv": {
+      "tagline": "Flyg in. Haka på. Bogsera ut.",
+      "description": "Grottflygning med gravitation och bogsering, i samma anda som Thrust och Gravitar. Flyg ner i grottan, skjut kanontornen, haka på kärnan med vajern och dra ut den. Kärnan svänger, drar omkring dig och är också din rivningskula. 40 banor på åtta månar med var sin regel, åtta bossar som bara är rädda för en svängande last, två skepp om en kärna (samma skärm eller via nätet), grottverkstad, sex svårighetsgrader, sex teman, demoläge, svenska och engelska.",
+      "genre": "Grottflygning",
+      "players": "1-2",
+      "tags": [
+        "gravitation",
+        "bogsering",
+        "40 banor",
+        "6 svårighetsgrader",
+        "bossar",
+        "samarbete",
+        "baneditor"
+      ],
+      "controls": [
+        {
+          "keys": "A D / pilar / spak",
+          "action": "Sväng skeppet"
+        },
+        {
+          "keys": "W / Upp (A eller RT)",
+          "action": "Gasa"
+        },
+        {
+          "keys": "Mellanslag (X)",
+          "action": "Skjut"
+        },
+        {
+          "keys": "S / Ner (B eller LT)",
+          "action": "Sköld"
+        },
+        {
+          "keys": "E (Y)",
+          "action": "Haka på, kapa vajern"
+        },
+        {
+          "keys": "P / Esc (Start)",
+          "action": "Pausmeny"
+        },
+        {
+          "keys": "Håll Esc",
+          "action": "Tillbaka till arkaden"
+        }
+      ]
+    }
+  }
+}
