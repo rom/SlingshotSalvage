@@ -210,3 +210,20 @@ func TestSnapshotLayout(t *testing.T) {
 		}
 	}
 }
+
+// The editor previews caves that are not playable yet.
+func TestDraft(t *testing.T) {
+	l := Builtin(3)
+	l2 := *l
+	l2.Items = nil
+	b, _ := json.Marshal(&l2)
+	if _, err := ParseLevel(b); err == nil {
+		t.Fatal("a cave without a core must not be playable")
+	}
+	d, err := ParseDraft(b)
+	if err != nil {
+		t.Fatal(err)
+	}
+	w := NewWorld(d, Options{Difficulty: 2})
+	w.Snapshot(nil, nil)
+}

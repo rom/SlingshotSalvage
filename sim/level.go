@@ -108,52 +108,9 @@ func finite(xs ...float64) bool {
 // ParseLevel reads and validates an editor level. It never trusts its input:
 // levels arrive from files, clipboards and co-op partners.
 func ParseLevel(b []byte) (*Level, error) {
-	if len(b) > MaxJSON {
-		return nil, errors.New("level too large")
-	}
-	l := &Level{}
-	if err := json.Unmarshal(b, l); err != nil {
-		return nil, fmt.Errorf("bad level: %w", err)
-	}
-	l.ID = 0
-	if l.Moon < 1 || l.Moon > 8 {
-		return nil, errors.New("moon must be 1-8")
-	}
-	if l.W < MinW || l.W > MaxW || l.H < MinH || l.H > MaxH || len(l.Rows) != l.H {
-		return nil, errors.New("bad level size")
-	}
-	for _, r := range l.Rows {
-		if len(r) != l.W || strings.Trim(r, "#.") != "" {
-			return nil, errors.New("bad level rows")
-		}
-	}
-	if utf8.RuneCountInString(l.Name) > 40 {
-		return nil, errors.New("name too long")
-	}
-	for _, r := range l.Name {
-		if unicode.IsControl(r) || r == utf8.RuneError {
-			return nil, errors.New("bad name")
-		}
-	}
-	if !finite(l.Gravity, l.Flip, l.Water, l.Mass, l.Time, l.Fuse) || len(l.Items) > MaxItems {
-		return nil, errors.New("bad level values")
-	}
-	l.Gravity = clamp(l.Gravity, -90, 90)
-	l.Flip = clamp(l.Flip, 0, 60)
-	l.Water = clamp(l.Water, 0, MaxH)
-	n := map[string]int{}
-	for i := range l.Items {
-		it := &l.Items[i]
-		m, ok := ItemKinds[it.T]
-		if n[it.T]++; !ok || n[it.T] > m {
-			return nil, fmt.Errorf("item %q: unknown or too many", it.T)
-		}
-		if !finite(it.X, it.Y) || !finite(it.P...) || len(it.P) > 8 || it.X < 0 || it.Y < 0 || it.X >= float64(l.W) || it.Y >= float64(l.H) {
-			return nil, fmt.Errorf("item %q: bad position", it.T)
-		}
-		for j := range it.P {
-			it.P[j] = clamp(it.P[j], -2000, 2000)
-		}
+	l, n, err := parse(b)
+	if err != nil {
+		return nil, err
 	}
 	if n["core"]+n["boss"] == 0 {
 		return nil, errors.New("a level needs a core")
@@ -167,8 +124,66 @@ func ParseLevel(b []byte) (*Level, error) {
 	if e := l.checkReach(); e != nil {
 		return nil, e
 	}
-	l.defaults()
 	return l, nil
+}
+
+// ParseDraft reads a level that may still lack a start, a core or a way out.
+// The editor draws its preview with it.
+func ParseDraft(b []byte) (*Level, error) {
+	l, _, err := parse(b)
+	return l, err
+}
+
+func parse(b []byte) (*Level, map[string]int, error) {
+	if len(b) > MaxJSON {
+		return nil, nil, errors.New("level too large")
+	}
+	l := &Level{}
+	if err := json.Unmarshal(b, l); err != nil {
+		return nil, nil, fmt.Errorf("bad level: %w", err)
+	}
+	l.ID = 0
+	if l.Moon < 1 || l.Moon > 8 {
+		return nil, nil, errors.New("moon must be 1-8")
+	}
+	if l.W < MinW || l.W > MaxW || l.H < MinH || l.H > MaxH || len(l.Rows) != l.H {
+		return nil, nil, errors.New("bad level size")
+	}
+	for _, r := range l.Rows {
+		if len(r) != l.W || strings.Trim(r, "#.") != "" {
+			return nil, nil, errors.New("bad level rows")
+		}
+	}
+	if utf8.RuneCountInString(l.Name) > 40 {
+		return nil, nil, errors.New("name too long")
+	}
+	for _, r := range l.Name {
+		if unicode.IsControl(r) || r == utf8.RuneError {
+			return nil, nil, errors.New("bad name")
+		}
+	}
+	if !finite(l.Gravity, l.Flip, l.Water, l.Mass, l.Time, l.Fuse) || len(l.Items) > MaxItems {
+		return nil, nil, errors.New("bad level values")
+	}
+	l.Gravity = clamp(l.Gravity, -90, 90)
+	l.Flip = clamp(l.Flip, 0, 60)
+	l.Water = clamp(l.Water, 0, MaxH)
+	n := map[string]int{}
+	for i := range l.Items {
+		it := &l.Items[i]
+		m, ok := ItemKinds[it.T]
+		if n[it.T]++; !ok || n[it.T] > m {
+			return nil, nil, fmt.Errorf("item %q: unknown or too many", it.T)
+		}
+		if !finite(it.X, it.Y) || !finite(it.P...) || len(it.P) > 8 || it.X < 0 || it.Y < 0 || it.X >= float64(l.W) || it.Y >= float64(l.H) {
+			return nil, nil, fmt.Errorf("item %q: bad position", it.T)
+		}
+		for j := range it.P {
+			it.P[j] = clamp(it.P[j], -2000, 2000)
+		}
+	}
+	l.defaults()
+	return l, n, nil
 }
 
 // checkReach makes sure the core can be reached from the start.

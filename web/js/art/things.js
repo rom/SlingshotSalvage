@@ -2,6 +2,7 @@
 // with "up" pointing away from the wall it stands on; the renderer rotates.
 import { fill, stroke, lin, rad, circle, ring, ell, line, rrect, at, glow, rgba, shade, lerp, clamp, sin, cos, abs, max, min, PI, TAU, rng, makeCanvas, hypot } from './util.js';
 import { CAST } from './characters.js';
+import { WireCtx } from './wire.js';
 
 export const LIVERY = {
   juno: ['#ff7a2e', '#26c0b8'], bo: ['#f2c230', '#3b6f8d'], mira: ['#9a6bff', '#ffd36b'], rivet: ['#4fc3ff', '#f25a4a'],
@@ -9,12 +10,13 @@ export const LIVERY = {
 
 /** Paint the hull once, large; the game then only blits it. */
 const hulls = new Map();
-function hull(who, color) {
-  const key = who + color;
+function hull(who, color, wire) {
+  const key = who + color + wire;
   let s = hulls.get(key);
   if (s) return s;
   s = makeCanvas(384, 384);
-  const c = s.getContext('2d'), [a0, b] = LIVERY[who] || LIVERY.juno, a = color || a0, k = CAST[who] || CAST.juno;
+  let c = s.getContext('2d'); if (wire) { c = new WireCtx(c, wire, 0.55); s.wire = 1; }
+  const [a0, b] = LIVERY[who] || LIVERY.juno, a = color || a0, k = CAST[who] || CAST.juno;
   c.translate(192, 192); c.scale(9.6, 9.6); c.lineCap = c.lineJoin = 'round';
   // engine pods
   for (const d of [-1, 1]) {
@@ -65,7 +67,7 @@ export function ship(c, who, o) {
     for (const x of [-10.9, 10.9]) flame(c, x, 11, 4.6, 19 * fl, t);
     flame(c, 0, 12.4, 3.4, 12 * fl, t + 3);
   }
-  c.drawImage(hull(who, o.color), -20, -20, 40, 40);
+  c.drawImage(hull(who, o.color, c.wire), -20, -20, 40, 40);
   if (sin(t * 5) > 0.6) { glow(c, -13.5, 0, 7, '#ff5a5a', 0.9); glow(c, 13.5, 0, 7, '#6dff8a', 0.9); }
   if (o.shield) {
     const p = 0.5 + 0.5 * sin(t * 24);

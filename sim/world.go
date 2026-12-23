@@ -340,10 +340,13 @@ func (w *World) build() {
 			s.A = float64(gates[i].ID)
 		}
 	}
+	if len(w.spawns) == 0 { // an unfinished cave in the editor
+		w.spawns = []V{{float64(w.L.W) * Cell / 2, 5 * Cell}}
+	}
 	w.Ships = nil
 	for i := 0; i < w.Opt.Players; i++ {
 		s := &Ship{}
-		s.HullMax = 100 + 2*w.Opt.Strength
+		s.HullMax = 100 + 2*w.Opt.Stamina
 		s.FuelMax = 100 + 2*w.Opt.Stamina
 		s.Fuel = s.FuelMax
 		w.Ships = append(w.Ships, s)

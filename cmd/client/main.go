@@ -24,6 +24,7 @@ type startOpts struct {
 	Level  int             `json:"level"`
 	Custom json.RawMessage `json:"custom"`
 	Bot    bool            `json:"bot"`
+	Draft  bool            `json:"draft"` // editor preview: the cave need not be playable
 }
 
 func fail(err error) any { return map[string]any{"error": err.Error()} }
@@ -38,6 +39,9 @@ func toJSON(v any) any {
 
 func pick(o startOpts) (*sim.Level, error) {
 	if len(o.Custom) > 0 && string(o.Custom) != "null" {
+		if o.Draft {
+			return sim.ParseDraft(o.Custom)
+		}
 		return sim.ParseLevel(o.Custom)
 	}
 	return sim.Builtin(o.Level), nil
