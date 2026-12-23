@@ -1,0 +1,56 @@
+{
+  "id": "slingshot-salvage",
+  "title": "Slingshot Salvage",
+  "tagline": "Chase the dot. Knock it off the table.",
+  "description": "A quirky cat comedy in 40 levels: chase laser dots, wand toys, wind-up mice and dogs, round up kittens, steal yarn from rival cats, knock things off tables and do tricks for applause. Bosses every 10 levels and the MegaMouse megaboss at level 40. 2D and 3D views, six difficulties from Super Easy to Insane, XP, stamina and strength that grow with every level you win, a demo mode, English and Swedish.",
+  "genre": "Action / party",
+  "color": "#ff4a6e",
+  "cover": "slingshot-salvage.jpg",
+  "players": "1",
+  "tags": ["cats", "40 levels", "6 difficulties", "bosses", "2D / 3D"],
+  "command": "slingshot",
+  "args": [
+    "-listen", "{address}",
+    "-port", "{port}",
+    "-data-dir", "{data}",
+    "-trusted-proxies", "127.0.0.1/32,::1/128"
+  ],
+  "healthPath": "/healthz",
+  "nativeGamepad": true,
+  "highScores": {
+    "paths": ["/api/scores?difficulty=all&limit=50"],
+    "list": "entries",
+    "name": "name",
+    "score": "score",
+    "date": "date",
+    "detail": "difficulty",
+    "submitPath": "/api/scores"
+  },
+  "controls": [
+    { "keys": "Arrows / WASD / stick", "action": "Move the cat" },
+    { "keys": "Space (A)", "action": "Pounce, swat things off tables" },
+    { "keys": "Shift (B)", "action": "Sprint" },
+    { "keys": "E (X)", "action": "Do a trick for a human" },
+    { "keys": "Q (Y)", "action": "Meow: call kittens, scare dogs" },
+    { "keys": "V (LB)", "action": "Switch 2D / 3D view" },
+    { "keys": "P / Esc (Start)", "action": "Pause menu" },
+    { "keys": "Hold Esc", "action": "Back to the arcade" }
+  ],
+  "keys": {
+    "up": "ArrowUp",
+    "down": "ArrowDown",
+    "left": "ArrowLeft",
+    "right": "ArrowRight",
+    "a": "Space",
+    "b": "ShiftLeft",
+    "x": "KeyE",
+    "y": "KeyQ",
+    "start": "KeyP",
+    "select": "Escape"
+  },
+  "source": {
+    "repo": "https://github.com/rom/SlingshotSalvage",
+    "build": "make build",
+    "install": ["bin/slingshot:slingshot"]
+  }
+}

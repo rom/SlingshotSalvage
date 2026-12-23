@@ -1,0 +1,10 @@
+# Started by slingshot-certs-reload.path. "reload" sends SIGHUP; the server
+# re-reads cert.pem and key.pem and keeps serving with the old pair if the
+# new one is invalid.
+[Unit]
+Description=Reload the Slingshot Salvage TLS certificate
+After=slingshot.service
+
+[Service]
+Type=oneshot
+ExecStart=/bin/systemctl try-reload-or-restart --no-block slingshot.service

@@ -1,0 +1,54 @@
+## <summary>Slingshot Salvage web game server.</summary>
+
+########################################
+## <summary>
+##	Read the Slingshot Salvage configuration.
+## </summary>
+## <param name="domain">
+##	<summary>Domain allowed access.</summary>
+## </param>
+#
+interface(`slingshot_read_config',`
+	gen_require(`
+		type slingshot_etc_t;
+	')
+	files_search_etc($1)
+	list_dirs_pattern($1, slingshot_etc_t, slingshot_etc_t)
+	read_files_pattern($1, slingshot_etc_t, slingshot_etc_t)
+')
+
+########################################
+## <summary>
+##	Install TLS certificates for Slingshot Salvage
+##	(e.g. for a certbot deploy hook domain).
+## </summary>
+## <param name="domain">
+##	<summary>Domain allowed access.</summary>
+## </param>
+#
+interface(`slingshot_manage_certs',`
+	gen_require(`
+		type slingshot_etc_t, slingshot_cert_t;
+	')
+	files_search_etc($1)
+	search_dirs_pattern($1, slingshot_etc_t, slingshot_etc_t)
+	manage_files_pattern($1, slingshot_cert_t, slingshot_cert_t)
+')
+
+########################################
+## <summary>
+##	Manage the ACME webroot in the Slingshot Salvage state directory
+##	(certbot --webroot).
+## </summary>
+## <param name="domain">
+##	<summary>Domain allowed access.</summary>
+## </param>
+#
+interface(`slingshot_manage_var_lib',`
+	gen_require(`
+		type slingshot_var_lib_t;
+	')
+	files_search_var_lib($1)
+	manage_dirs_pattern($1, slingshot_var_lib_t, slingshot_var_lib_t)
+	manage_files_pattern($1, slingshot_var_lib_t, slingshot_var_lib_t)
+')
