@@ -2,7 +2,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync, readdirSync } from 'node:fs';
-import { _all, _names, setLang, t, levelName } from '../web/js/i18n.js';
+import { _all, _names, setLang, pickLang, t, levelName } from '../web/js/i18n.js';
 
 const holes = (s) => (s.match(/\{\w+\}/g) || []).sort().join();
 test('every text exists in English and Swedish with the same parameters', () => {
@@ -18,4 +18,8 @@ test('every key used in the client exists', () => {
   const dir = new URL('../web/js/', import.meta.url); let n = 0;
   for (const f of readdirSync(dir).filter((x) => x.endsWith('.js') && x !== 'i18n.js')) for (const m of readFileSync(new URL(f, dir), 'utf8').matchAll(/(?<![\w.$])t\('([\w-]+)'\s*[,)]/g)) { n++; assert.ok(_all[m[1]], `${f} uses unknown text ${m[1]}`); }
   assert.ok(n > 80); setLang('en'); assert.equal(typeof t('play'), 'string');
+});
+test('the first browser language that the game has decides', () => {
+  const pick = (...languages) => { Object.defineProperty(globalThis, 'navigator', { value: { languages }, configurable: true }); return pickLang(); };
+  assert.equal(pick('sv-SE', 'en'), 'sv'); assert.equal(pick('en-GB', 'sv'), 'en'); assert.equal(pick('de', 'sv'), 'sv'); assert.equal(pick('de'), 'en');
 });

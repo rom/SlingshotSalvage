@@ -1,6 +1,7 @@
 // Keyboard, gamepads and touch, turned into the two bytes per player the
 // simulation takes: action bits and an optional wanted heading.
 import * as S from './settings.js';
+import { t } from './i18n.js';
 import { IN } from './engine.js';
 const BIT = { left: IN.LEFT, right: IN.RIGHT, thrust: IN.THRUST, fire: IN.FIRE, shield: IN.SHIELD, hook: IN.HOOK };
 const down = new Set(), taps = new Set(); let capture = null; const subs = [];
@@ -55,6 +56,6 @@ export function initTouch(root) {
   root.querySelectorAll('[data-act]').forEach((b) => { const bit = BIT[b.dataset.act]; b.addEventListener('pointerdown', (e) => { touch.bits |= bit; touch.on = true; last = 'touch'; b.classList.add('on'); b.setPointerCapture(e.pointerId); e.preventDefault(); }); const up = () => { touch.bits &= ~bit; b.classList.remove('on'); }; for (const n of ['pointerup', 'pointercancel', 'lostpointercapture']) b.addEventListener(n, up); });
   root.addEventListener('contextmenu', (e) => e.preventDefault());
 }
-const NAMES = { ArrowLeft: '←', ArrowRight: '→', ArrowUp: '↑', ArrowDown: '↓', Space: 'Space', Enter: 'Enter', ShiftLeft: 'L Shift', ShiftRight: 'R Shift', ControlLeft: 'L Ctrl', ControlRight: 'R Ctrl', AltLeft: 'Alt', AltRight: 'AltGr', Backspace: '⌫', Tab: 'Tab', Escape: 'Esc' };
-export function keyName(c) { return NAMES[c] || c.replace(/^Key|^Digit/, '').replace(/^Numpad/, 'Num '); }
+const NAMES = { ArrowLeft: '←', ArrowRight: '→', ArrowUp: '↑', ArrowDown: '↓', Enter: 'Enter', ShiftLeft: 'L Shift', ShiftRight: 'R Shift', ControlLeft: 'L Ctrl', ControlRight: 'R Ctrl', AltLeft: 'Alt', AltRight: 'AltGr', Backspace: '⌫', Tab: 'Tab', Escape: 'Esc' };
+export function keyName(c) { if (c === 'Space') return t('space'); return NAMES[c] || c.replace(/^Key|^Digit/, '').replace(/^Numpad/, 'Num '); }
 export function hint(action) { const k = S.get('keys'); if (last === 'pad') return { left: '🕹', right: '🕹', thrust: 'A / RT', fire: 'X / RB', shield: 'B / LT', hook: 'Y / LB' }[action]; if (last === 'touch') return { thrust: '▲', fire: '✦', shield: '⛨', hook: '⚓' }[action] || '◉'; return keyName(k[0][action]); }

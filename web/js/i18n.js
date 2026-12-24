@@ -7,7 +7,7 @@ const T = {
   tagline: ['Fly in. Hook on. Haul out.', 'Flyg in. Haka på. Bogsera ut.'],
   play: ['Play', 'Spela'], cont: ['Continue', 'Fortsätt'], coop: ['Two players', 'Två spelare'], demo: ['Demo', 'Demo'], editor: ['Cave editor', 'Grottverkstad'], top10: ['Top 10', 'Topp 10'], help: ['Help', 'Hjälp'], settings: ['Settings', 'Inställningar'], exit: ['Exit', 'Avsluta'], toArcade: ['Back to the arcade', 'Tillbaka till arkaden'], back: ['Back', 'Tillbaka'], close: ['Close', 'Stäng'], ok: ['OK', 'OK'], cancel: ['Cancel', 'Avbryt'], yes: ['Yes', 'Ja'], no: ['No', 'Nej'], on: ['On', 'På'], off: ['Off', 'Av'],
   loading: ['Warming up the winch…', 'Vinschen värms upp…'], loadFail: ['The game core could not be loaded. Reload the page, or check that your browser supports WebAssembly.', 'Spelets kärna kunde inte laddas. Ladda om sidan, eller kontrollera att webbläsaren stöder WebAssembly.'],
-  pressKey: ['Press any key', 'Tryck på valfri tangent'], language: ['Language', 'Språk'], film: ['Watch the intro', 'Se introfilmen'], fullscreen: ['Full screen', 'Helskärm'],
+  space: ['Space', 'Mellanslag'], pressKey: ['Press any key', 'Tryck på valfri tangent'], language: ['Language', 'Språk'], film: ['Watch the intro', 'Se introfilmen'], fullscreen: ['Full screen', 'Helskärm'],
   // --- crew ---
   choosePilot: ['Choose your pilot', 'Välj pilot'], pilot2: ['Second pilot', 'Andrepilot'], difficulty: ['Difficulty', 'Svårighet'], chooseMoon: ['Choose a level', 'Välj bana'], launch: ['Launch', 'Starta'],
   p_juno: ['Juno Vega', 'Juno Vega'], p_bo: ['Bosse Bult', 'Bosse Bult'], p_mira: ['Dr. Mira Okoro', 'Dr Mira Okoro'], p_rivet: ['R1-VET “Rivet”', 'R1-VET ”Niten”'], p_ballast: ['Auntie Ballast', 'Tant Ballast'], p_klamp: ['Baron Magnus Klamp', 'Baron Magnus Klamp'],
@@ -63,7 +63,7 @@ const NAMES = 'First Haul|Första bogseringen,Dogleg|Tvära kröken,The Cellar D
 let lang = 0;
 export function setLang(l) { lang = l === 'sv' ? 1 : 0; if (typeof document !== 'undefined') document.documentElement.lang = LANGS[lang]; }
 export const getLang = () => LANGS[lang];
-export function pickLang() { const s = S.get('lang'); if (LANGS.includes(s)) return s; return /^sv/i.test(navigator.language || '') ? 'sv' : 'en'; }
+export function pickLang() { const s = S.get('lang'); if (LANGS.includes(s)) return s; const l = navigator.languages?.length ? navigator.languages : [navigator.language || '']; return l.map((x) => x.slice(0, 2).toLowerCase()).find((x) => LANGS.includes(x)) || 'en'; }
 export function t(k, p) { const e = T[k]; if (!e) return k; let s = e[lang]; if (p) for (const q in p) s = s.replaceAll('{' + q + '}', p[q]); return s; }
 export const levelName = (id) => NAMES[id - 1][lang];
 export const num = (n) => Math.round(n).toLocaleString(lang ? 'sv-SE' : 'en-GB');
