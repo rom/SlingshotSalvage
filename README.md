@@ -9,7 +9,7 @@ around and hits walls. It is also your wrecking ball.
 
 Written in Go: one small server binary, and a simulation that runs in the
 browser as WebAssembly. No accounts, no trackers, no external resources.
-**English and Swedish** (pick a flag on the title screen).
+**English and Swedish** (pick a flag in the top right corner).
 
 ## Start it
 
